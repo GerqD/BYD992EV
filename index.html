@@ -787,8 +787,8 @@
     .temp-zone {
       width: 100%; flex: 1;
       display: flex; flex-direction: row; align-items: center; justify-content: space-between;
-      gap: 4px;
-      cursor: pointer; padding: 0 2px; border-radius: 12px;
+      gap: 2px;
+      cursor: pointer; padding: 0; border-radius: 12px;
       transition: background 0.15s;
     }
     .temp-zone:active { background: rgba(255,255,255,0.35); }
@@ -796,18 +796,19 @@
     .mini-airflow-box {
       flex: 1 1 0;
       min-width: 0;
-      height: 100%;
+      align-self: stretch;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      overflow: visible;
     }
     .mini-airflow-svg {
       width: 100%;
-      max-width: 96px;
-      height: auto;
-      max-height: 88px;
+      max-width: none;
+      height: 98px;
+      max-height: 112px;
       display: block;
     }
 
@@ -816,7 +817,7 @@
       stroke: url(#mini-grad-inactive);
       stroke-linecap: round;
       filter: url(#mini-soft-smoke);
-      opacity: 0.85;
+      opacity: 0.92;
       transition: stroke 0.25s ease;
     }
     .mini-flow-zone.active .mini-stream-bg { stroke: url(#mini-grad-active); }
@@ -1309,13 +1310,13 @@
     .hit-area { fill: transparent; stroke: transparent; stroke-width: 36; stroke-linecap: round; }
     .stream-bg {
       fill: none; stroke: url(#grad-inactive); stroke-linecap: round;
-      filter: url(#soft-smoke); opacity: 0.8; transition: stroke 0.3s ease, opacity 0.3s ease;
+      filter: url(#soft-smoke); opacity: 0.9; transition: stroke 0.3s ease, opacity 0.3s ease;
     }
     .flow-zone.active .stream-bg { stroke: url(#grad-active-blue); opacity: var(--flow-intensity); }
     .short-bg { stroke: url(#grad-inactive-short); }
     .flow-zone.active .short-bg { stroke: url(#grad-active-blue-short); }
 
-    .stream-wedge { fill: url(#grad-line-inactive); filter: url(#line-blur); opacity: 0.65; transition: fill 0.3s ease, opacity 0.3s ease; }
+    .stream-wedge { fill: url(#grad-line-inactive); filter: url(#line-blur); opacity: 0.82; transition: fill 0.3s ease, opacity 0.3s ease; }
     .flow-zone.active .stream-wedge { fill: url(#grad-line-active); opacity: 1; }
     .short-wedge { fill: url(#grad-line-inactive-short); }
     .flow-zone.active .short-wedge { fill: url(#grad-line-active-short); }
@@ -1328,9 +1329,9 @@
     .flow-zone.active .flow-feet-anim { animation: moveFeet calc(var(--anim-duration) * 0.95) cubic-bezier(0.25, 0.1, 0.25, 1) infinite; }
 
     .airflow-modal-card.fan-stopped .motion-group { opacity: 0 !important; animation: none !important; }
-    .airflow-modal-card.fan-stopped .stream-bg { stroke: url(#grad-inactive) !important; opacity: 0.75 !important; }
+    .airflow-modal-card.fan-stopped .stream-bg { stroke: url(#grad-inactive) !important; opacity: 0.88 !important; }
     .airflow-modal-card.fan-stopped .short-bg { stroke: url(#grad-inactive-short) !important; }
-    .airflow-modal-card.fan-stopped .stream-wedge { fill: url(#grad-line-inactive) !important; opacity: 0.65 !important; }
+    .airflow-modal-card.fan-stopped .stream-wedge { fill: url(#grad-line-inactive) !important; opacity: 0.82 !important; }
     .airflow-modal-card.fan-stopped .short-wedge { fill: url(#grad-line-inactive-short) !important; }
 
     @keyframes moveHead {
@@ -2025,7 +2026,7 @@
       <div class="temp-zone" id="tempZone" onclick="openAirflowModal()" title="Потоки воздуха">
         <!-- Мини-индикация потоков -->
         <div class="mini-airflow-box">
-          <svg class="mini-airflow-svg" viewBox="0 25 280 215" preserveAspectRatio="xMidYMid meet">
+          <svg class="mini-airflow-svg" viewBox="4 44 270 172" preserveAspectRatio="none">
             <defs>
               <linearGradient id="mini-edge-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="280" y2="0">
                 <stop offset="0%" stop-color="#000000" />
@@ -2047,12 +2048,12 @@
               </linearGradient>
 
               <linearGradient id="mini-grad-inactive" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="210" y2="0">
-                <stop offset="0%" stop-color="#6b7687" stop-opacity="0" />
-                <stop offset="14%" stop-color="#6b7687" stop-opacity="0.28" />
-                <stop offset="30%" stop-color="#768192" stop-opacity="0.48" />
-                <stop offset="58%" stop-color="#8e98a8" stop-opacity="0.28" />
-                <stop offset="82%" stop-color="#aeb6c2" stop-opacity="0.10" />
-                <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+                <stop offset="0%" stop-color="#3f4a5a" stop-opacity="0" />
+                <stop offset="14%" stop-color="#3f4a5a" stop-opacity="0.38" />
+                <stop offset="30%" stop-color="#4b5769" stop-opacity="0.58" />
+                <stop offset="58%" stop-color="#626e80" stop-opacity="0.38" />
+                <stop offset="82%" stop-color="#808b9c" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#a5aebc" stop-opacity="0" />
               </linearGradient>
 
               <linearGradient id="mini-grad-active-short" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="155" y2="0">
@@ -2065,12 +2066,12 @@
               </linearGradient>
 
               <linearGradient id="mini-grad-inactive-short" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="155" y2="0">
-                <stop offset="0%" stop-color="#6b7687" stop-opacity="0" />
-                <stop offset="15%" stop-color="#6b7687" stop-opacity="0.28" />
-                <stop offset="32%" stop-color="#768192" stop-opacity="0.48" />
-                <stop offset="60%" stop-color="#8e98a8" stop-opacity="0.28" />
-                <stop offset="84%" stop-color="#aeb6c2" stop-opacity="0.10" />
-                <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+                <stop offset="0%" stop-color="#3f4a5a" stop-opacity="0" />
+                <stop offset="15%" stop-color="#3f4a5a" stop-opacity="0.38" />
+                <stop offset="32%" stop-color="#4b5769" stop-opacity="0.58" />
+                <stop offset="60%" stop-color="#626e80" stop-opacity="0.38" />
+                <stop offset="84%" stop-color="#808b9c" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#a5aebc" stop-opacity="0" />
               </linearGradient>
 
               <linearGradient id="mini-line-active" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">
@@ -2092,19 +2093,19 @@
               </linearGradient>
 
               <linearGradient id="mini-line-inactive" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">
-                <stop offset="0%" stop-color="#5d6778" stop-opacity="0" />
-                <stop offset="20%" stop-color="#5d6778" stop-opacity="0.72" />
-                <stop offset="55%" stop-color="#7d8796" stop-opacity="0.45" />
-                <stop offset="85%" stop-color="#a5aebc" stop-opacity="0.18" />
-                <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+                <stop offset="0%" stop-color="#374151" stop-opacity="0" />
+                <stop offset="20%" stop-color="#374151" stop-opacity="0.86" />
+                <stop offset="55%" stop-color="#4f5b6e" stop-opacity="0.60" />
+                <stop offset="85%" stop-color="#707c8f" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#9ca6b5" stop-opacity="0" />
               </linearGradient>
 
               <linearGradient id="mini-line-inactive-short" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0">
-                <stop offset="0%" stop-color="#5d6778" stop-opacity="0" />
-                <stop offset="18%" stop-color="#5d6778" stop-opacity="0.72" />
-                <stop offset="55%" stop-color="#7d8796" stop-opacity="0.45" />
-                <stop offset="86%" stop-color="#a5aebc" stop-opacity="0.18" />
-                <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+                <stop offset="0%" stop-color="#374151" stop-opacity="0" />
+                <stop offset="18%" stop-color="#374151" stop-opacity="0.86" />
+                <stop offset="55%" stop-color="#4f5b6e" stop-opacity="0.60" />
+                <stop offset="86%" stop-color="#707c8f" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#9ca6b5" stop-opacity="0" />
               </linearGradient>
 
               <linearGradient id="miniSeatBodyGrad" x1="0" y1="0" x2="1" y2="1">
@@ -2604,12 +2605,12 @@
             </linearGradient>
 
             <linearGradient id="grad-inactive" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="210" y2="0">
-              <stop offset="0%" stop-color="#6b7687" stop-opacity="0" />
-              <stop offset="14%" stop-color="#6b7687" stop-opacity="0.26" />
-              <stop offset="30%" stop-color="#768192" stop-opacity="0.46" />
-              <stop offset="58%" stop-color="#8e98a8" stop-opacity="0.26" />
-              <stop offset="82%" stop-color="#aeb6c2" stop-opacity="0.09" />
-              <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+              <stop offset="0%" stop-color="#3f4a5a" stop-opacity="0" />
+              <stop offset="14%" stop-color="#3f4a5a" stop-opacity="0.38" />
+              <stop offset="30%" stop-color="#4b5769" stop-opacity="0.58" />
+              <stop offset="58%" stop-color="#626e80" stop-opacity="0.36" />
+              <stop offset="82%" stop-color="#808b9c" stop-opacity="0.15" />
+              <stop offset="100%" stop-color="#a5aebc" stop-opacity="0" />
             </linearGradient>
 
             <linearGradient id="grad-active-blue-short" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="155" y2="0">
@@ -2622,12 +2623,12 @@
             </linearGradient>
 
             <linearGradient id="grad-inactive-short" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="155" y2="0">
-              <stop offset="0%" stop-color="#6b7687" stop-opacity="0" />
-              <stop offset="15%" stop-color="#6b7687" stop-opacity="0.26" />
-              <stop offset="32%" stop-color="#768192" stop-opacity="0.46" />
-              <stop offset="60%" stop-color="#8e98a8" stop-opacity="0.25" />
-              <stop offset="84%" stop-color="#aeb6c2" stop-opacity="0.08" />
-              <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+              <stop offset="0%" stop-color="#3f4a5a" stop-opacity="0" />
+              <stop offset="15%" stop-color="#3f4a5a" stop-opacity="0.38" />
+              <stop offset="32%" stop-color="#4b5769" stop-opacity="0.58" />
+              <stop offset="60%" stop-color="#626e80" stop-opacity="0.36" />
+              <stop offset="84%" stop-color="#808b9c" stop-opacity="0.15" />
+              <stop offset="100%" stop-color="#a5aebc" stop-opacity="0" />
             </linearGradient>
 
             <linearGradient id="grad-line-active" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">
@@ -2649,19 +2650,19 @@
             </linearGradient>
 
             <linearGradient id="grad-line-inactive" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">
-              <stop offset="0%" stop-color="#5d6778" stop-opacity="0" />
-              <stop offset="20%" stop-color="#5d6778" stop-opacity="0.72" />
-              <stop offset="55%" stop-color="#7d8796" stop-opacity="0.45" />
-              <stop offset="85%" stop-color="#a5aebc" stop-opacity="0.18" />
-              <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+              <stop offset="0%" stop-color="#374151" stop-opacity="0" />
+              <stop offset="20%" stop-color="#374151" stop-opacity="0.86" />
+              <stop offset="55%" stop-color="#4f5b6e" stop-opacity="0.60" />
+              <stop offset="85%" stop-color="#707c8f" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#9ca6b5" stop-opacity="0" />
             </linearGradient>
 
             <linearGradient id="grad-line-inactive-short" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="0">
-              <stop offset="0%" stop-color="#5d6778" stop-opacity="0" />
-              <stop offset="18%" stop-color="#5d6778" stop-opacity="0.72" />
-              <stop offset="55%" stop-color="#7d8796" stop-opacity="0.45" />
-              <stop offset="86%" stop-color="#a5aebc" stop-opacity="0.18" />
-              <stop offset="100%" stop-color="#cbd2dc" stop-opacity="0" />
+              <stop offset="0%" stop-color="#374151" stop-opacity="0" />
+              <stop offset="18%" stop-color="#374151" stop-opacity="0.86" />
+              <stop offset="55%" stop-color="#4f5b6e" stop-opacity="0.60" />
+              <stop offset="86%" stop-color="#707c8f" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#9ca6b5" stop-opacity="0" />
             </linearGradient>
 
             <linearGradient id="seatBodyGrad" x1="0" y1="0" x2="1" y2="1">
@@ -2884,6 +2885,8 @@
   let client = null;
   let ownerLiveClient = null;
   let ownerLiveConnected = false;
+  let lastLiveCreds = null;
+  let activeWorkerUrlRef = '';
   let lastLiveMsgTs = { esp: 0, di: 0, loc: 0 };
   let workerOnline = false;
   let workerPollTimer = null;
@@ -3480,6 +3483,38 @@
     c.on('error', onDown);
   }
 
+  let lastResumeSyncTs = 0;
+  function syncOnlineOnResume() {
+    if (document.hidden) return;
+    const now = Date.now();
+    if (now - lastResumeSyncTs < 1500) return;
+    lastResumeSyncTs = now;
+    if (isWorkerModeActive() && workerRole === 'owner' && activeWorkerUrlRef) {
+      const reallyOpen = !!(ownerLiveClient && ownerLiveClient.connected);
+      if (!reallyOpen) {
+        ownerLiveConnected = false;
+        pollWorkerState(activeWorkerUrlRef, true);
+        ensureWorkerFallbackPolling(activeWorkerUrlRef);
+        if (lastLiveCreds && (!ownerLiveClient || ownerLiveClient.disconnected)) {
+          connectOwnerLiveMqtt(lastLiveCreds, activeWorkerUrlRef);
+        } else if (ownerLiveClient && typeof ownerLiveClient.reconnect === 'function') {
+          try { ownerLiveClient.reconnect(); } catch {}
+        }
+      } else {
+        const lastAny = Math.max(lastLiveMsgTs.esp || 0, lastLiveMsgTs.di || 0);
+        if (!lastAny || now - lastAny > 20000) {
+          pollWorkerState(activeWorkerUrlRef, true);
+        }
+      }
+    } else if (client && !client.connected) {
+      try { client.reconnect(); } catch {}
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncOnlineOnResume(); });
+  window.addEventListener('pageshow', () => syncOnlineOnResume());
+  window.addEventListener('focus', () => syncOnlineOnResume());
+  window.addEventListener('online', () => syncOnlineOnResume());
+
   function saveAndConnect() {
     const prev = loadCfg();
     if (activeSettingsMode === 'worker') {
@@ -3561,6 +3596,13 @@
 
   setInterval(() => {
     const now = Date.now();
+    if (ownerLiveConnected && (!ownerLiveClient || !ownerLiveClient.connected)) {
+      ownerLiveConnected = false;
+      if (activeWorkerUrlRef && isWorkerModeActive() && workerRole === 'owner') {
+        ensureWorkerFallbackPolling(activeWorkerUrlRef);
+        pollWorkerState(activeWorkerUrlRef, true);
+      }
+    }
     if (esp32Online && esp32LastSeenAt > 0 && now - esp32LastSeenAt > ESP32_STALE_MS) {
       setCarIconOnline(false);
     }
@@ -3784,6 +3826,8 @@
   async function startWorkerSession(workerUrl) {
     stopWorkerPolling();
     stopOwnerLiveMqtt();
+    activeWorkerUrlRef = workerUrl;
+    lastLiveCreds = null;
     workerOnline = false;
     lastWorkerTs = { esp: 0, di: 0, loc: 0 };
     lastLiveMsgTs = { esp: 0, di: 0, loc: 0 };
@@ -3809,9 +3853,10 @@
         renderComfort();
         const hasLive = !!(r.data.liveMqtt && r.data.liveMqtt.host && r.data.liveMqtt.user && r.data.liveMqtt.pass);
         if (hasLive) {
+          lastLiveCreds = r.data.liveMqtt;
           connectOwnerLiveMqtt(r.data.liveMqtt, workerUrl);
         }
-        const stOk = await pollWorkerState(workerUrl);
+        const stOk = await pollWorkerState(workerUrl, true);
         if (!hasLive) {
           showToast(stOk ? '✅ Подключено' : '⚠️ Вход OK, но нет ответа /api/state');
         } else if (!stOk && !ownerLiveConnected) {
@@ -3836,7 +3881,7 @@
     }
   }
 
-  async function pollWorkerState(workerUrl) {
+  async function pollWorkerState(workerUrl, forceRefresh = false) {
     if (!workerUrl || workerRole !== 'owner') return;
     try {
       const r = await workerFetch(workerUrl, '/api/state', { method: 'GET' });
@@ -3855,7 +3900,7 @@
       const now = Date.now();
       const applyIfNewer = (key, topic, obj) => {
         if (!obj || typeof obj !== 'object') return;
-        if (ownerLiveConnected || (lastLiveMsgTs[key] > 0 && now - lastLiveMsgTs[key] < 30000)) return;
+        if (!forceRefresh && (ownerLiveConnected || (lastLiveMsgTs[key] > 0 && now - lastLiveMsgTs[key] < 30000))) return;
         const ts = Number(obj._ts || 0);
         if (ts > 0 && ts <= lastWorkerTs[key]) return;
         if (ts > 0) lastWorkerTs[key] = ts;
