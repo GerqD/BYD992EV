@@ -107,8 +107,8 @@
     .soc-val { font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 4px; text-shadow: 0 1px 3px rgba(0,0,0,0.15); }
     .soc-val .soc-bolt { width: 20px; height: 20px; flex: 0 0 auto; overflow: visible; }
     .soc-val .soc-bolt-outline { stroke: #fff; fill: none; stroke-width: 2.2; stroke-linejoin: round; transition: stroke 0.25s ease; }
-    .soc-val .soc-bolt-fill { fill: #4CD964; stroke: none; opacity: 0; }
-    .soc-val .soc-bolt-fill-rect { transform: translateY(24px); }
+    .soc-val .soc-bolt-shimmer { opacity: 0; }
+    .soc-val .soc-bolt-shimmer-rect { transform: translateX(-24px); }
     .soc-val .soc-plug-icon {
       display: none;
       width: 20px; height: 20px; flex: 0 0 auto;
@@ -117,41 +117,45 @@
       stroke-linecap: round; stroke-linejoin: round;
       filter: drop-shadow(0 0 5px rgba(76, 217, 100, 0.45));
     }
+    .soc-val .soc-charge-power {
+      display: none;
+      font-size: 13.5px; font-weight: 700;
+      color: #86EFAC;
+      margin-left: 2px;
+      letter-spacing: -0.2px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      white-space: nowrap;
+    }
     .soc-wrap.charging .soc-bolt-outline { stroke: rgba(134, 239, 172, 0.9); }
-    .soc-wrap.charging .soc-bolt-fill { opacity: 1; }
-    .soc-wrap.charging .soc-bolt-fill-rect {
-      animation: socBoltFillUp 2.2s ease-in-out infinite;
+    .soc-wrap.charging .soc-bolt-shimmer { opacity: 1; }
+    .soc-wrap.charging .soc-bolt-shimmer-rect {
+      animation: socBoltShimmer 2.2s linear infinite;
     }
     .soc-wrap.charging #socVal {
-      background-image: linear-gradient(to top, #4CD964 0%, #6CE582 44%, #FFFFFF 54%, #FFFFFF 100%);
-      background-size: 100% 240%;
-      background-position: 0% 0%;
+      background-image: linear-gradient(90deg, #22C55E 0%, #86EFAC 50%, #22C55E 100%);
+      background-size: 200% 100%;
+      background-position: 200% 0;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       -webkit-text-fill-color: transparent;
       text-shadow: none;
-      animation: socTextFillUp 2.2s ease-in-out infinite;
+      animation: socBarShimmer 2.2s linear infinite;
     }
     .soc-wrap.charging .soc-plug-icon {
       display: inline-block;
       animation: socPlugPulse 2.2s ease-in-out infinite;
     }
-    @keyframes socBoltFillUp {
-      0%   { transform: translateY(24px); }
-      68%  { transform: translateY(0px); }
-      88%  { transform: translateY(0px); }
-      100% { transform: translateY(24px); }
+    .soc-wrap.charging.has-power .soc-charge-power {
+      display: inline-block;
     }
-    @keyframes socTextFillUp {
-      0%   { background-position: 0% 0%; }
-      68%  { background-position: 0% 100%; }
-      88%  { background-position: 0% 100%; }
-      100% { background-position: 0% 0%; }
+    @keyframes socBoltShimmer {
+      0%   { transform: translateX(-24px); }
+      100% { transform: translateX(0px); }
     }
     @keyframes socPlugPulse {
-      0%, 100% { opacity: 0.72; }
-      68%, 88% { opacity: 1; }
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
     }
     .soc-bar { width: 64px; height: 3.5px; border-radius: 2px; background: rgba(255,255,255,0.3); margin-top: 4px; overflow: hidden; }
     .soc-bar-fill { height: 100%; width: 96%; background: #4CD964; border-radius: 2px; transition: width 0.35s ease; }
@@ -170,10 +174,37 @@
       background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
       border-radius: 10px; padding: 5px 11px; font-size: 13.5px;
       color: rgba(255,255,255,0.95); margin-top: 2px;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
     }
-    .vbat-row svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 2; }
-    .vbat-row b { font-weight: 700; margin-left: 2px; }
-    .vbat-row.warn { background: rgba(245, 166, 35, 0.28); border-color: rgba(245, 166, 35, 0.7); }
+    .vbat-row svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 2; transition: stroke 0.25s ease; }
+    .vbat-row b { font-weight: 700; margin-left: 2px; transition: color 0.25s ease; }
+    .vbat-row.vbat-ok { background: rgba(20, 62, 34, 0.34); border-color: rgba(76, 217, 100, 0.65); }
+    .vbat-row.vbat-ok svg { stroke: #4CD964; }
+    .vbat-row.vbat-ok b { color: #86EFAC; }
+    .vbat-row.vbat-warn { background: rgba(84, 52, 16, 0.38); border-color: rgba(245, 165, 95, 0.72); }
+    .vbat-row.vbat-warn svg { stroke: #F5A55F; }
+    .vbat-row.vbat-warn b { color: #FFD09B; }
+    .vbat-row.vbat-crit { background: rgba(96, 22, 22, 0.44); border-color: rgba(255, 90, 82, 0.78); }
+    .vbat-row.vbat-crit svg { stroke: #FF5A52; }
+    .vbat-row.vbat-crit b { color: #FF9C96; }
+
+    .photo-temps-badge {
+      position: absolute; top: 12px; left: 14px; z-index: 6;
+      display: inline-flex; align-items: center; gap: 10px;
+      height: 36px; padding: 0 11px;
+      background: rgba(20, 32, 40, 0.34);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      color: #F4F9FC; font-size: 13px; font-weight: 600;
+      pointer-events: none;
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    .photo-temps-badge.visible { opacity: 1; }
+    .photo-temp-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .photo-temp-item svg { width: 15px; height: 15px; stroke: rgba(255,255,255,0.9); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .photo-temp-sep { width: 1px; height: 16px; background: rgba(255,255,255,0.28); }
 
     /* ================= КАРУСЕЛЬ ================= */
     .car-carousel-wrap { position: relative; margin: 8px 0 6px; }
@@ -1662,12 +1693,21 @@
             <div class="soc-val">
               <svg class="soc-bolt" viewBox="0 0 24 24" aria-hidden="true">
                 <defs>
-                  <clipPath id="socBoltFillClip">
-                    <rect class="soc-bolt-fill-rect" x="0" y="0" width="24" height="24"/>
+                  <linearGradient id="socBoltShimmerGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="0">
+                    <stop offset="0%" stop-color="#22C55E"/>
+                    <stop offset="25%" stop-color="#86EFAC"/>
+                    <stop offset="50%" stop-color="#22C55E"/>
+                    <stop offset="75%" stop-color="#86EFAC"/>
+                    <stop offset="100%" stop-color="#22C55E"/>
+                  </linearGradient>
+                  <clipPath id="socBoltShapeClip">
+                    <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>
                   </clipPath>
                 </defs>
                 <polygon class="soc-bolt-outline" points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>
-                <polygon class="soc-bolt-fill" points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" clip-path="url(#socBoltFillClip)"/>
+                <g class="soc-bolt-shimmer" clip-path="url(#socBoltShapeClip)">
+                  <rect class="soc-bolt-shimmer-rect" x="0" y="0" width="48" height="24" fill="url(#socBoltShimmerGrad)"/>
+                </g>
               </svg>
               <span id="socVal">96%</span>
               <svg class="soc-plug-icon" viewBox="0 0 24 24" aria-hidden="true" title="Зарядка">
@@ -1675,6 +1715,7 @@
                 <path d="M6.5 7h11v4.2a5.5 5.5 0 0 1-11 0V7z"/>
                 <path d="M12 16.7v1.8a2.6 2.6 0 0 0 2.6 2.6H20"/>
               </svg>
+              <span class="soc-charge-power" id="socChargePower"></span>
             </div>
             <div class="soc-bar"><div class="soc-bar-fill" id="socBarFill"></div></div>
           </div>
@@ -1719,6 +1760,17 @@
             <div class="photo-placeholder-text">Добавить фото автомобиля</div>
           </div>
           <img id="carImg" alt="BYD Song Plus EV">
+        </div>
+        <div class="photo-temps-badge" id="photoTempsBadge" aria-label="Температура в салоне и снаружи">
+          <span class="photo-temp-item" title="В салоне">
+            <svg viewBox="0 0 24 24"><path d="M4 12l2-5a2 2 0 0 1 1.9-1.3h8.2A2 2 0 0 1 18 7l2 5"/><path d="M3 12h18v4a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16v-4z"/><path d="M12 9.5v4"/></svg>
+            <span id="cabinTempBadgeVal">—°</span>
+          </span>
+          <span class="photo-temp-sep"></span>
+          <span class="photo-temp-item" title="Снаружи">
+            <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            <span id="outsideTempBadgeVal">—°</span>
+          </span>
         </div>
         <button class="power-status-btn" id="powerStatusBtn" oncontextmenu="return false;" title="Питание автомобиля">
           <svg class="power-svg" viewBox="0 0 44 44" xmlns="http://w3.org">
@@ -3373,23 +3425,46 @@
   }
 
   const ESP32_STALE_MS = 120000;
-  const DI_STALE_MS = 150000;
-  const CHARGING_REFRESH_MS = 300000; // 5 минут
-  const DI_CHARGING_STALE_MS = 360000; // 6 минут, чтобы статус зарядки не мигал между обновлениями раз в 5 мин
+  const DI_STALE_MS = 360000; // 6 минут (BydBridge шлёт heartbeat не реже 1 раза в 5 мин)
+  const CHARGING_REFRESH_MS = 300000; // 5 минут (soc / range / voltage / hv_voltage)
+  const CHARGE_POWER_REFRESH_MS = 30000; // 30 секунд (мощность зарядки)
+  const TEMP_REFRESH_MS = 120000; // 2 минуты (температура внутри / снаружи)
+  const DI_CHARGING_STALE_MS = 360000;
   let esp32Online = false;
   let esp32LastSeenAt = 0;
   let diLastSeenAt = 0;
   let pendingOnStartedAt = 0;
   let isChargingTelemetry = false;
-  let lastChargingUiUpdateAt = 0;
+  let lastBatteryUiUpdateAt = 0;
+  let lastChargePowerUiUpdateAt = 0;
+  let lastTempUiUpdateAt = 0;
   let lastSocDisplayed = null;
+  let lastChargePowerVal = null;
+  let lastCabinTempVal = null;
+  let lastOutsideTempVal = null;
 
   function renderChargingVisuals() {
     const wrap = document.getElementById('socWrap');
+    const pwrEl = document.getElementById('socChargePower');
     if (!wrap) return;
-    // Показываем анимацию зарядки и вилку ТОЛЬКО в режиме зарядки И при включённом авто
+    // Показываем анимацию зарядки, вилку и мощность ТОЛЬКО в режиме зарядки И при включённом авто
     const active = !!(confirmedOn && isChargingTelemetry);
     wrap.classList.toggle('charging', active);
+    const hasPwr = active && lastChargePowerVal !== null && Number.isFinite(lastChargePowerVal) && lastChargePowerVal > 0;
+    wrap.classList.toggle('has-power', hasPwr);
+    if (pwrEl) pwrEl.textContent = hasPwr ? `${lastChargePowerVal.toFixed(1)} кВт` : '';
+  }
+
+  function renderPhotoTemps() {
+    const badge = document.getElementById('photoTempsBadge');
+    const inEl = document.getElementById('cabinTempBadgeVal');
+    const outEl = document.getElementById('outsideTempBadgeVal');
+    if (!badge || !inEl || !outEl) return;
+    const hasIn = lastCabinTempVal !== null && Number.isFinite(lastCabinTempVal);
+    const hasOut = lastOutsideTempVal !== null && Number.isFinite(lastOutsideTempVal);
+    inEl.textContent = hasIn ? `${Math.round(lastCabinTempVal)}°` : '—°';
+    outEl.textContent = hasOut ? `${Math.round(lastOutsideTempVal)}°` : '—°';
+    badge.classList.toggle('visible', hasIn || hasOut);
   }
 
   function setCarIconOnline(isOnline, seenAt) {
@@ -3454,16 +3529,51 @@
         }
         if (d.car_on !== undefined) updateConfirmedCarOn(!!d.car_on, false, diTs || now);
       }
+
+      // Мощность зарядки (обновляем раз в 30 сек)
+      if (d.charge_power !== undefined || (d.charge_current !== undefined && d.hv_voltage !== undefined)) {
+        const allowPwr = lastChargePowerVal === null || chargingChanged || isDiOffline || now - lastChargePowerUiUpdateAt >= CHARGE_POWER_REFRESH_MS;
+        if (allowPwr) {
+          const pVal = d.charge_power !== undefined
+            ? Number(d.charge_power)
+            : (Math.abs(Number(d.charge_current)) * Number(d.hv_voltage)) / 1000;
+          if (Number.isFinite(pVal) && pVal >= 0 && pVal < 400) {
+            lastChargePowerVal = Math.round(pVal * 10) / 10;
+            lastChargePowerUiUpdateAt = now;
+          }
+        }
+      }
       renderChargingVisuals();
-      if (d.voltage !== undefined) updateVbat(Number(d.voltage));
-      if (d.doors_unlocked !== undefined) setLockUI(!d.doors_unlocked);
-      if (d.doors) updateCarDoors(d.doors);
-      if (d.trunk_open !== undefined) updateTrunkState(!!d.trunk_open);
-      else if (d.trunk !== undefined) updateTrunkState(d.trunk === true || d.trunk === 'open');
-      if (d.sunroof_open !== undefined) updateSunroofState(!!d.sunroof_open);
-      else if (d.sunroof_percent !== undefined) updateSunroofState(Number(d.sunroof_percent) > 0);
-      else if (d.moon_roof_percent !== undefined) updateSunroofState(Number(d.moon_roof_percent) > 0);
-      if (d.range !== undefined) {
+
+      // Температура внутри / снаружи на фото (обновляем раз в 2 минуты)
+      if (d.cabin_temp !== undefined || d.outside_temp !== undefined) {
+        const allowTemp = (lastCabinTempVal === null && lastOutsideTempVal === null) || now - lastTempUiUpdateAt >= TEMP_REFRESH_MS;
+        if (allowTemp) {
+          if (d.cabin_temp !== undefined) {
+            const ct = Number(d.cabin_temp);
+            if (Number.isFinite(ct)) lastCabinTempVal = ct;
+          }
+          if (d.outside_temp !== undefined) {
+            const ot = Number(d.outside_temp);
+            if (Number.isFinite(ot)) lastOutsideTempVal = ot;
+          }
+          lastTempUiUpdateAt = now;
+          renderPhotoTemps();
+        }
+      }
+
+      // Батарея (soc / range / voltage / hv_voltage) — обновляем раз в 5 минут
+      const allowBatteryRefresh =
+        lastSocDisplayed === null ||
+        chargingChanged ||
+        isDiOffline ||
+        now - lastBatteryUiUpdateAt >= CHARGING_REFRESH_MS;
+      let updatedAnyBattery = false;
+      if (d.voltage !== undefined && allowBatteryRefresh) {
+        updateVbat(Number(d.voltage));
+        updatedAnyBattery = true;
+      }
+      if (d.range !== undefined && allowBatteryRefresh) {
         const rangeNum = Number(d.range);
         if (Number.isFinite(rangeNum)) {
           const rangeEl = document.getElementById('rangeVal');
@@ -3471,22 +3581,28 @@
           const sm = document.createElement('small');
           sm.textContent = 'km';
           rangeEl.appendChild(sm);
+          updatedAnyBattery = true;
         }
       }
-      if (d.soc !== undefined) {
+      if (d.soc !== undefined && allowBatteryRefresh) {
         const socNum = Number(d.soc);
-        const allowChargingRefresh = !isChargingTelemetry ||
-          lastSocDisplayed === null ||
-          chargingChanged ||
-          isDiOffline ||
-          now - lastChargingUiUpdateAt >= CHARGING_REFRESH_MS;
-        if (Number.isFinite(socNum) && allowChargingRefresh) {
+        if (Number.isFinite(socNum)) {
           lastSocDisplayed = socNum;
-          if (isChargingTelemetry) lastChargingUiUpdateAt = now;
           document.getElementById('socVal').textContent = Math.round(socNum) + '%';
           document.getElementById('socBarFill').style.width = Math.min(100, Math.max(0, socNum)) + '%';
+          updatedAnyBattery = true;
         }
       }
+      if (updatedAnyBattery) lastBatteryUiUpdateAt = now;
+
+      // Мгновенные поля (без задержки!)
+      if (d.doors_unlocked !== undefined) setLockUI(!d.doors_unlocked);
+      if (d.doors) updateCarDoors(d.doors);
+      if (d.trunk_open !== undefined) updateTrunkState(!!d.trunk_open);
+      else if (d.trunk !== undefined) updateTrunkState(d.trunk === true || d.trunk === 'open');
+      if (d.sunroof_open !== undefined) updateSunroofState(!!d.sunroof_open);
+      else if (d.sunroof_percent !== undefined) updateSunroofState(Number(d.sunroof_percent) > 0);
+      else if (d.moon_roof_percent !== undefined) updateSunroofState(Number(d.moon_roof_percent) > 0);
       if (d.tpms) updateTpms(d.tpms.fl, d.tpms.fr, d.tpms.rl, d.tpms.rr);
       else if (d.tpms_fl !== undefined) updateTpms(d.tpms_fl, d.tpms_fr, d.tpms_rl, d.tpms_rr);
       if (d.location && d.location.lat && d.location.lon) updateMapPosition(d.location.lat, d.location.lon);
@@ -3606,7 +3722,7 @@
         showToast(stOk ? '✅ Подключено' : '⚠️ Вход OK, но нет ответа /api/state');
         workerPollTimer = setInterval(() => {
           if (!document.hidden && isWorkerModeActive()) pollWorkerState(workerUrl);
-        }, 4000);
+        }, 2000);
         return;
       }
       if (workerRole === 'emergency') {
@@ -3818,7 +3934,12 @@
   function updateVbat(v) {
     const valEl = document.getElementById('vbatVal');
     const row = document.getElementById('vbatRow');
-    if (!isNaN(v)) { valEl.textContent = v.toFixed(1) + ' В'; row.classList.toggle('warn', v < 11.8); }
+    if (!valEl || !row || isNaN(v)) return;
+    valEl.textContent = v.toFixed(1) + ' В';
+    row.classList.remove('warn', 'vbat-ok', 'vbat-warn', 'vbat-crit');
+    if (v >= 12.6) row.classList.add('vbat-ok');
+    else if (v >= 12.0) row.classList.add('vbat-warn');
+    else row.classList.add('vbat-crit');
   }
 
   // ================= ПОСЛЕДОВАТЕЛЬНАЯ ОЧЕРЕДЬ MQTT =================
