@@ -2882,6 +2882,9 @@
   const DEFAULT_WORKER_URL = 'https://byd-proxy.gerqd1-398.workers.dev';
 
   let client = null;
+  let ownerLiveClient = null;
+  let ownerLiveConnected = false;
+  let lastLiveMsgTs = { esp: 0, di: 0, loc: 0 };
   let workerOnline = false;
   let workerPollTimer = null;
   let workerRole = null; // 'owner' | 'emergency' | 'guest' | 'blocked'
@@ -3408,6 +3411,75 @@
     if (workerPollTimer) { clearInterval(workerPollTimer); workerPollTimer = null; }
   }
 
+  function stopOwnerLiveMqtt() {
+    ownerLiveConnected = false;
+    if (ownerLiveClient) {
+      try { ownerLiveClient.end(true); } catch {}
+      ownerLiveClient = null;
+    }
+  }
+
+  function ensureWorkerFallbackPolling(workerUrl) {
+    if (ownerLiveConnected || workerPollTimer || !workerUrl || workerRole !== 'owner') return;
+    workerPollTimer = setInterval(() => {
+      if (!document.hidden && isWorkerModeActive() && !ownerLiveConnected) {
+        pollWorkerState(workerUrl);
+      }
+    }, 3000);
+  }
+
+  function connectOwnerLiveMqtt(creds, workerUrl) {
+    stopOwnerLiveMqtt();
+    const host = normalizeMqttHost(creds?.host);
+    const port = String(creds?.port || '8084').trim();
+    if (!host || !creds?.user || !creds?.pass || typeof mqtt === 'undefined') return;
+    const url = `wss://${host}:${port}/mqtt`;
+    let c;
+    try {
+      c = mqtt.connect(url, {
+        username: creds.user,
+        password: creds.pass,
+        clientId: 'miniapp_live_' + Math.random().toString(16).slice(2, 8),
+        reconnectPeriod: 3000,
+        connectTimeout: 8000,
+      });
+    } catch {
+      return;
+    }
+    ownerLiveClient = c;
+    c.on('connect', () => {
+      if (ownerLiveClient !== c) return;
+      c.subscribe(['byd/esp32/status', 'byd/di/telemetry', 'byd/di/location'], { qos: 1 }, (err) => {
+        if (ownerLiveClient !== c) return;
+        if (!err) {
+          ownerLiveConnected = true;
+          stopWorkerPolling();
+          renderComfort();
+          showToast('⚡ Подключено (живой поток)');
+        }
+      });
+    });
+    c.on('message', (topic, payload) => {
+      if (ownerLiveClient !== c) return;
+      try {
+        const obj = JSON.parse(payload.toString());
+        const now = Date.now();
+        if (topic === 'byd/esp32/status') lastLiveMsgTs.esp = now;
+        else if (topic === 'byd/di/telemetry') lastLiveMsgTs.di = now;
+        else if (topic === 'byd/di/location') lastLiveMsgTs.loc = now;
+        handleIncomingMessage(topic, obj);
+      } catch {}
+    });
+    const onDown = () => {
+      if (ownerLiveClient !== c) return;
+      ownerLiveConnected = false;
+      ensureWorkerFallbackPolling(workerUrl);
+    };
+    c.on('offline', onDown);
+    c.on('close', onDown);
+    c.on('error', onDown);
+  }
+
   function saveAndConnect() {
     const prev = loadCfg();
     if (activeSettingsMode === 'worker') {
@@ -3711,8 +3783,10 @@
 
   async function startWorkerSession(workerUrl) {
     stopWorkerPolling();
+    stopOwnerLiveMqtt();
     workerOnline = false;
     lastWorkerTs = { esp: 0, di: 0, loc: 0 };
+    lastLiveMsgTs = { esp: 0, di: 0, loc: 0 };
     setCarIconOnline(false);
     showAccessView('accessLoadingView');
 
@@ -3733,11 +3807,17 @@
         hideAccessOverlay();
         workerOnline = true;
         renderComfort();
+        const hasLive = !!(r.data.liveMqtt && r.data.liveMqtt.host && r.data.liveMqtt.user && r.data.liveMqtt.pass);
+        if (hasLive) {
+          connectOwnerLiveMqtt(r.data.liveMqtt, workerUrl);
+        }
         const stOk = await pollWorkerState(workerUrl);
-        showToast(stOk ? '✅ Подключено' : '⚠️ Вход OK, но нет ответа /api/state');
-        workerPollTimer = setInterval(() => {
-          if (!document.hidden && isWorkerModeActive()) pollWorkerState(workerUrl);
-        }, 1500);
+        if (!hasLive) {
+          showToast(stOk ? '✅ Подключено' : '⚠️ Вход OK, но нет ответа /api/state');
+        } else if (!stOk && !ownerLiveConnected) {
+          showToast('⚠️ Подключение к живому потоку…');
+        }
+        ensureWorkerFallbackPolling(workerUrl);
         return;
       }
       if (workerRole === 'emergency') {
@@ -3772,8 +3852,10 @@
         workerOnline = true;
         renderComfort();
       }
+      const now = Date.now();
       const applyIfNewer = (key, topic, obj) => {
         if (!obj || typeof obj !== 'object') return;
+        if (ownerLiveConnected || (lastLiveMsgTs[key] > 0 && now - lastLiveMsgTs[key] < 30000)) return;
         const ts = Number(obj._ts || 0);
         if (ts > 0 && ts <= lastWorkerTs[key]) return;
         if (ts > 0) lastWorkerTs[key] = ts;
@@ -3902,6 +3984,7 @@
 
   function connectMqtt(cfg) {
     stopWorkerPolling();
+    stopOwnerLiveMqtt();
     workerOnline = false;
     workerRole = null;
     const host = normalizeMqttHost(cfg?.host);
