@@ -105,9 +105,65 @@
     .range-val small { font-size: 17px; font-weight: 500; margin-left: 3px; }
     .soc-wrap { display: flex; flex-direction: column; align-items: flex-start; }
     .soc-val { font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 4px; text-shadow: 0 1px 3px rgba(0,0,0,0.15); }
-    .soc-val svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.2; }
+    .soc-val .soc-bolt { width: 20px; height: 20px; flex: 0 0 auto; overflow: visible; }
+    .soc-val .soc-bolt-outline { stroke: #fff; fill: none; stroke-width: 2.2; stroke-linejoin: round; transition: stroke 0.25s ease; }
+    .soc-val .soc-bolt-fill { fill: #4CD964; stroke: none; opacity: 0; }
+    .soc-val .soc-bolt-fill-rect { transform: translateY(24px); }
+    .soc-val .soc-plug-icon {
+      display: none;
+      width: 20px; height: 20px; flex: 0 0 auto;
+      margin-left: 2px;
+      stroke: #4CD964; fill: none; stroke-width: 2.1;
+      stroke-linecap: round; stroke-linejoin: round;
+      filter: drop-shadow(0 0 5px rgba(76, 217, 100, 0.45));
+    }
+    .soc-wrap.charging .soc-bolt-outline { stroke: rgba(134, 239, 172, 0.9); }
+    .soc-wrap.charging .soc-bolt-fill { opacity: 1; }
+    .soc-wrap.charging .soc-bolt-fill-rect {
+      animation: socBoltFillUp 2.2s ease-in-out infinite;
+    }
+    .soc-wrap.charging #socVal {
+      background-image: linear-gradient(to top, #4CD964 0%, #6CE582 44%, #FFFFFF 54%, #FFFFFF 100%);
+      background-size: 100% 240%;
+      background-position: 0% 0%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      animation: socTextFillUp 2.2s ease-in-out infinite;
+    }
+    .soc-wrap.charging .soc-plug-icon {
+      display: inline-block;
+      animation: socPlugPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes socBoltFillUp {
+      0%   { transform: translateY(24px); }
+      68%  { transform: translateY(0px); }
+      88%  { transform: translateY(0px); }
+      100% { transform: translateY(24px); }
+    }
+    @keyframes socTextFillUp {
+      0%   { background-position: 0% 0%; }
+      68%  { background-position: 0% 100%; }
+      88%  { background-position: 0% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+    @keyframes socPlugPulse {
+      0%, 100% { opacity: 0.72; }
+      68%, 88% { opacity: 1; }
+    }
     .soc-bar { width: 64px; height: 3.5px; border-radius: 2px; background: rgba(255,255,255,0.3); margin-top: 4px; overflow: hidden; }
-    .soc-bar-fill { height: 100%; width: 96%; background: #4CD964; border-radius: 2px; }
+    .soc-bar-fill { height: 100%; width: 96%; background: #4CD964; border-radius: 2px; transition: width 0.35s ease; }
+    .soc-wrap.charging .soc-bar-fill {
+      background: linear-gradient(90deg, #22C55E 0%, #86EFAC 50%, #22C55E 100%);
+      background-size: 200% 100%;
+      animation: socBarShimmer 2.2s linear infinite;
+    }
+    @keyframes socBarShimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     .vbat-row {
       display: inline-flex; align-items: center; gap: 7px;
@@ -1602,10 +1658,23 @@
 
         <div class="range-row">
           <div class="range-val" id="rangeVal">581<small>km</small></div>
-          <div class="soc-wrap">
+          <div class="soc-wrap" id="socWrap">
             <div class="soc-val">
-              <svg viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
+              <svg class="soc-bolt" viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <clipPath id="socBoltFillClip">
+                    <rect class="soc-bolt-fill-rect" x="0" y="0" width="24" height="24"/>
+                  </clipPath>
+                </defs>
+                <polygon class="soc-bolt-outline" points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>
+                <polygon class="soc-bolt-fill" points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" clip-path="url(#socBoltFillClip)"/>
+              </svg>
               <span id="socVal">96%</span>
+              <svg class="soc-plug-icon" viewBox="0 0 24 24" aria-hidden="true" title="Зарядка">
+                <path d="M9 3v4M15 3v4"/>
+                <path d="M6.5 7h11v4.2a5.5 5.5 0 0 1-11 0V7z"/>
+                <path d="M12 16.7v1.8a2.6 2.6 0 0 0 2.6 2.6H20"/>
+              </svg>
             </div>
             <div class="soc-bar"><div class="soc-bar-fill" id="socBarFill"></div></div>
           </div>
@@ -3305,10 +3374,23 @@
 
   const ESP32_STALE_MS = 120000;
   const DI_STALE_MS = 150000;
+  const CHARGING_REFRESH_MS = 300000; // 5 минут
+  const DI_CHARGING_STALE_MS = 360000; // 6 минут, чтобы статус зарядки не мигал между обновлениями раз в 5 мин
   let esp32Online = false;
   let esp32LastSeenAt = 0;
   let diLastSeenAt = 0;
   let pendingOnStartedAt = 0;
+  let isChargingTelemetry = false;
+  let lastChargingUiUpdateAt = 0;
+  let lastSocDisplayed = null;
+
+  function renderChargingVisuals() {
+    const wrap = document.getElementById('socWrap');
+    if (!wrap) return;
+    // Показываем анимацию зарядки и вилку ТОЛЬКО в режиме зарядки И при включённом авто
+    const active = !!(confirmedOn && isChargingTelemetry);
+    wrap.classList.toggle('charging', active);
+  }
 
   function setCarIconOnline(isOnline, seenAt) {
     esp32Online = !!isOnline;
@@ -3323,8 +3405,10 @@
     if (esp32Online && esp32LastSeenAt > 0 && now - esp32LastSeenAt > ESP32_STALE_MS) {
       setCarIconOnline(false);
     }
-    if (confirmedOn && diLastSeenAt > 0 && now - diLastSeenAt > DI_STALE_MS) {
+    const activeDiStale = isChargingTelemetry ? DI_CHARGING_STALE_MS : DI_STALE_MS;
+    if (confirmedOn && diLastSeenAt > 0 && now - diLastSeenAt > activeDiStale) {
       diLastSeenAt = 0;
+      isChargingTelemetry = false;
       updateConfirmedCarOn(false, true);
     }
   }, 15000);
@@ -3345,15 +3429,32 @@
       if (d.tpms) updateTpms(d.tpms.fl, d.tpms.fr, d.tpms.rl, d.tpms.rr);
     }
     if (topic === 'byd/di/telemetry') {
+      const incomingCharging =
+        d.is_charging === true ||
+        d.is_charging === 1 ||
+        d.charge_gun_connected === true ||
+        Number(d.charge_gun) >= 2;
+      const staleLimit = incomingCharging ? DI_CHARGING_STALE_MS : DI_STALE_MS;
       const diTs = Number(d.ts || d._ts || 0);
-      const isDiOffline = d.offline === true || (diTs > 0 && now - diTs > DI_STALE_MS);
+      const isDiOffline = d.offline === true || (diTs > 0 && now - diTs > staleLimit);
+      const chargingChanged = (
+        d.is_charging !== undefined ||
+        d.charge_gun_connected !== undefined ||
+        d.charge_gun !== undefined
+      ) && (incomingCharging !== isChargingTelemetry);
+
       if (isDiOffline) {
         diLastSeenAt = 0;
+        isChargingTelemetry = false;
         updateConfirmedCarOn(false, true, diTs || now);
       } else {
         diLastSeenAt = diTs > 0 ? diTs : now;
+        if (d.is_charging !== undefined || d.charge_gun_connected !== undefined || d.charge_gun !== undefined) {
+          isChargingTelemetry = incomingCharging;
+        }
         if (d.car_on !== undefined) updateConfirmedCarOn(!!d.car_on, false, diTs || now);
       }
+      renderChargingVisuals();
       if (d.voltage !== undefined) updateVbat(Number(d.voltage));
       if (d.doors_unlocked !== undefined) setLockUI(!d.doors_unlocked);
       if (d.doors) updateCarDoors(d.doors);
@@ -3373,8 +3474,18 @@
         }
       }
       if (d.soc !== undefined) {
-        document.getElementById('socVal').textContent = d.soc + '%';
-        document.getElementById('socBarFill').style.width = Math.min(100, Math.max(0, d.soc)) + '%';
+        const socNum = Number(d.soc);
+        const allowChargingRefresh = !isChargingTelemetry ||
+          lastSocDisplayed === null ||
+          chargingChanged ||
+          isDiOffline ||
+          now - lastChargingUiUpdateAt >= CHARGING_REFRESH_MS;
+        if (Number.isFinite(socNum) && allowChargingRefresh) {
+          lastSocDisplayed = socNum;
+          if (isChargingTelemetry) lastChargingUiUpdateAt = now;
+          document.getElementById('socVal').textContent = Math.round(socNum) + '%';
+          document.getElementById('socBarFill').style.width = Math.min(100, Math.max(0, socNum)) + '%';
+        }
       }
       if (d.tpms) updateTpms(d.tpms.fl, d.tpms.fr, d.tpms.rl, d.tpms.rr);
       else if (d.tpms_fl !== undefined) updateTpms(d.tpms_fl, d.tpms_fr, d.tpms_rl, d.tpms_rr);
@@ -3966,6 +4077,7 @@
       diSeatsSynced = false;
     }
     renderPowerVisuals();
+    renderChargingVisuals();
     renderTrunkVisuals();
     renderLockVisuals();
     renderClimateCardState();
